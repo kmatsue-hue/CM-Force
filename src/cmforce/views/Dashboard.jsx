@@ -44,6 +44,19 @@ const formatCloseDate = value => value ? String(value).replaceAll('-', '/') : '�
 const getDashboardBallOwnerLabel = owner =>
   getBallOwnerLabel(owner).replace('SOMPOケアソリューションズ', 'SOMPOケア');
 
+// 案件一覧の金額表示用：機器費と工事費を分けて返す。
+// 内訳が無い古い案件は、想定金額をそのまま機器費として扱う（詳細画面と同じ考え方）。
+const getRevenueBreakdown = (project) => {
+  const financial = project?.financial || {};
+  const hasBreakdown = financial.equipmentRevenue != null || financial.constructionRevenue != null;
+  return {
+    equipment: hasBreakdown
+      ? Number(financial.equipmentRevenue) || 0
+      : Number(financial.expectedRevenue) || 0,
+    construction: Number(financial.constructionRevenue) || 0,
+  };
+};
+
 const getCloseDateTone = (project) => {
   if (!project?.expectedCloseDate) return 'bg-gray-100 text-gray-500 ring-gray-200';
   if (project.isLost || ['販売契約締結', '施工・納品', '一次保守'].includes(project.status)) {
@@ -770,7 +783,7 @@ const Dashboard = ({ projects, staff = [], onSelectProject, onAddProject, onUpda
                     <th className={`${isDetailView ? 'table-cell' : 'hidden lg:table-cell'} min-w-[180px] whitespace-nowrap px-5 py-3 text-xs font-semibold`}>現在のボール</th>
                     <th className={`${isDetailView ? 'table-cell' : 'hidden xl:table-cell'} min-w-[160px] whitespace-nowrap px-5 py-3 text-xs font-semibold`}>クローズ予定</th>
                     <th className={`${isDetailView ? 'table-cell' : 'hidden lg:table-cell'} min-w-[140px] whitespace-nowrap px-5 py-3 text-xs font-semibold`}>ヒアリング</th>
-                    <th className={`${isDetailView ? 'table-cell' : 'hidden sm:table-cell'} min-w-[170px] whitespace-nowrap px-5 py-3 text-xs font-semibold`}>想定金額</th>
+                    <th className={`${isDetailView ? 'table-cell' : 'hidden sm:table-cell'} min-w-[170px] whitespace-nowrap px-5 py-3 text-xs font-semibold`}>想定金額<span className="ml-1.5 text-[10px] font-medium text-slate-400">※工事費用</span></th>
                     {isDetailView && (
                       <th className="min-w-[90px] whitespace-nowrap px-3 py-3 text-xs font-semibold sm:px-5">ランク</th>
                     )}
@@ -861,7 +874,10 @@ const Dashboard = ({ projects, staff = [], onSelectProject, onAddProject, onUpda
                                 {project.status}
                                 <span className="ml-1 text-gray-400 tabular-nums">{phaseIdx + 1}/{PHASES.length}</span>
                               </span>
-                              <span className="ml-auto font-semibold text-gray-700 tabular-nums">{formatJPY(project.financial.expectedRevenue || 0)}</span>
+                              <span className="ml-auto text-right tabular-nums">
+                                <span className="block font-semibold text-gray-700">{formatJPY(getRevenueBreakdown(project).equipment)}</span>
+                                <span className="block text-[10px] font-medium text-gray-400">（工事 {formatJPY(getRevenueBreakdown(project).construction)}）</span>
+                              </span>
                             </div>
                             <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
                               <span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 font-bold ring-1 ring-inset ${getBallOwnerTone(ballOwner.type)}`}>
@@ -932,7 +948,10 @@ const Dashboard = ({ projects, staff = [], onSelectProject, onAddProject, onUpda
                         <td className={`${isDetailView ? 'table-cell' : 'hidden sm:table-cell'} min-w-[170px] px-5 py-4`}>
                           <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-50 px-3 py-1.5 text-sm font-extrabold tabular-nums text-slate-700 ring-1 ring-inset ring-slate-100">
                             <JapaneseYen className="h-4 w-4 text-slate-400" strokeWidth={2.3} />
-                            {formatJPY(project.financial.expectedRevenue || 0)}
+                            {formatJPY(getRevenueBreakdown(project).equipment)}
+                          </span>
+                          <span className="mt-1 block whitespace-nowrap pl-3 text-[11px] font-medium tabular-nums text-slate-400">
+                            （{formatJPY(getRevenueBreakdown(project).construction)}）※
                           </span>
                         </td>
                         {isDetailView && (
