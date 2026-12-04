@@ -394,9 +394,6 @@ const Dashboard = ({ projects, staff = [], onSelectProject, onAddProject, onUpda
     ];
   }, [activeProjects]);
 
-  const today = new Date();
-  const dateStr = `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日`;
-  const weekday = ['日', '月', '火', '水', '木', '金', '土'][today.getDay()];
   const wonProjects = activeProjects.filter(p => ['販売契約締結', '施工・納品', '一次保守'].includes(p.status));
   const wonRevenue = wonProjects.reduce((s, p) => s + (p.financial?.expectedRevenue || 0), 0);
   const cumulativeProfit = wonProjects.reduce((s, p) => s + ((p.financial?.expectedRevenue || 0) - (p.financial?.wholesalePriceSetup || 0)), 0);
@@ -438,22 +435,6 @@ const Dashboard = ({ projects, staff = [], onSelectProject, onAddProject, onUpda
             </div>
           </AssistTip>
         </div>
-      )}
-
-      {dashboardMode === 'setup' && (
-        <section className="dashboard-hero flex items-end">
-          <div className="relative z-10 max-w-3xl">
-            <p className="mb-3 text-[10px] font-extrabold uppercase tracking-[0.2em] text-gray-400">
-              Sales command center · {dateStr}（{weekday}）
-            </p>
-            <h1 className="text-[clamp(2.05rem,4.7vw,4.45rem)] font-black leading-[.94] tracking-[-0.06em] text-black">
-              案件の現在地を、<br />ひと目で。
-            </h1>
-            <p className="mt-3 max-w-xl text-xs sm:text-sm font-medium leading-5 text-gray-500">
-              営業の進捗、売上見込み、次に動くべき案件をひとつの画面に集約しています。
-            </p>
-          </div>
-        </section>
       )}
 
       {/* テクノスジャパン モード（プレースホルダー枠） */}
